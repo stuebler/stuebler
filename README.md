@@ -32,48 +32,6 @@ Ich verwende einen **ThinkCentre** als zentralen Server für Home Assistant und 
 
 Proxmox VE habe ich ausprobiert, aber wieder verworfen: Mehrere virtuelle Maschinen waren für die verfügbare CPU-Leistung zu aufwendig. Deshalb setze ich derzeit direkt auf Docker-Container statt auf eine Virtualisierungsschicht.
 
-### Architekturübersicht
-
-```mermaid
-flowchart TB
-    Internet((Internet))
-    Cloudflare["Cloudflare<br/>DNS · Zero Trust · Tunnels · Workers · Turnstile"]
-    DDNS["connection-ip.stuebler.org<br/>Dynamic DNS<br/>TCP · UDP · Mailserver-Verbindungen"]
-    Tunnel["Cloudflare Tunnel"]
-    Cloudflared["cloudflared"]
-    ThinkCentre["ThinkCentre<br/>Docker"]
-    HA["Home Assistant"]
-    MC["Paper Minecraft<br/>city · dev"]
-    Stalwart["Stalwart<br/>(geplant)"]
-    Pi["Raspberry-Pi-Systeme<br/>Docker"]
-    Database["public_database<br/>Nginx-Webserver"]
-    Traccar["Traccar"]
-    OWRX["OpenWebRX+"]
-    NAS["NAS<br/>Freigaben · Backups · Dateiaustausch"]
-    SDR["SDRplay RSPduo"]
-    Portainer["Portainer<br/>Docker-Weboberfläche"]
-
-    Internet --> Cloudflare
-    Cloudflare --> Tunnel --> Cloudflared
-    Cloudflared --> Database
-    Cloudflared --> Traccar
-    Cloudflared --> OWRX
-    Cloudflare --> DDNS
-    DDNS -.->|"direkte Protokollverbindungen"| ThinkCentre
-    ThinkCentre --> HA
-    ThinkCentre --> MC
-    ThinkCentre -.-> Stalwart
-    Pi --> Database
-    Pi --> Traccar
-    Pi --> OWRX
-    Database -->|"veröffentlicht ein NAS-Verzeichnis"| NAS
-    OWRX --> SDR
-    Portainer -.->|"verwaltet Docker"| ThinkCentre
-    Portainer -.->|"verwaltet Docker"| Pi
-```
-
-*Die Grafik zeigt die logische Aufteilung der Dienste. Nicht jede Verbindung stellt einen eigenen physischen Netzwerkweg dar.*
-
 ## Laufende Projekte
 
 ### 1. Docker-Server und Containerverwaltung
